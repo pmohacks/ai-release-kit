@@ -1,9 +1,9 @@
 ---
-name: three-gate-release-kit
-description: 'Drop-in AI Skill and workflow governance kit implementing Strategic Alignment Gates, Optional Step 0 Review (review.yourdomain.com), Gate 1 Dev (dev.yourdomain.com), Gate 2 Stage with /release/ Control Hub (stage.yourdomain.com), Gate 3 Batch Live (yourdomain.com), and GitHub Issues + Board as Single Source of Truth across Cloudflare Pages, Vercel, Netlify, and GitHub Actions.'
+name: instant-dev-stage-prod
+description: '1-Prompt Dev-Stage-Prod for AI: drop-in AI Skill and release setup giving PMs, BAs, POs, and developers a real Review -> Dev -> Stage -> Prod workflow, Strategic Alignment Gate, /release/ Control Hub, and GitHub Issues Board across Cloudflare Pages, Vercel, Netlify, and GitHub Actions.'
 ---
 
-# Three-Gate Release Kit (`SKILL.md`)
+# Instant Dev-Stage-Prod (`SKILL.md`)
 
 Use this skill whenever the user wants to install, configure, or follow a clean **Review (Optional Step 0) -> Dev -> Stage -> Live** pipeline, **Strategic Alignment Gate**, and **GitHub Source-of-Truth Board** across one or more AI agents (Claude, Gemini, ChatGPT, Codex, Cursor, Windsurf, or any `SKILL.md`-compatible agent).
 

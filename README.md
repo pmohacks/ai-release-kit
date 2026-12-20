@@ -1,16 +1,16 @@
-# Three-Gate Release Kit Starter (MIT)
+# Instant Dev-Stage-Prod (MIT Starter)
 
 [![MIT Licence](https://img.shields.io/badge/Licence-MIT%20%240-111214?style=flat-square&labelColor=F7E018)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-0F766E?style=flat-square)](scripts/test-hooks.mjs)
 [![Node 18+](https://img.shields.io/badge/Node-18%2B-1E40AF?style=flat-square)](scripts/bootstrap.mjs)
 [![Works With Any AI Agent](https://img.shields.io/badge/AI%20Agents-Claude%20%C2%B7%20Cursor%20%C2%B7%20Gemini%20%C2%B7%20Codex-312E81?style=flat-square)](SKILL.md)
-[![Explainer Video 1:14](https://img.shields.io/badge/Explainer%20Video-1%3A14%20Walkthrough-2563EB?style=flat-square)](https://pmohacks.com/release-kit/)
+[![Explainer Video 1:14](https://img.shields.io/badge/Explainer%20Video-1%3A14%20Walkthrough-2563EB?style=flat-square)](https://pmohacks.com/dev-stage-prod/)
 
-**Give Claude, Cursor, Gemini, Codex, and Windsurf Fortune 500 release guardrails in 60 seconds so rough AI edits never push straight to your live website.**
+**1-Prompt Dev-Stage-Prod for AI: give Claude, Cursor, Gemini, Codex, and Windsurf a real Dev, Stage, and Prod setup in minutes so rough AI edits never break your live site.**
 
-[![Three-Gate Release Kit: 4 Clear Release Gates](docs/assets/hero-four-gates.png)](https://pmohacks.com/release-kit/)
+[![Instant Dev-Stage-Prod: 1-Prompt Dev-Stage-Prod for AI](docs/assets/hero-four-gates.png)](https://pmohacks.com/dev-stage-prod/)
 
-*Watch the 1:14 explainer video, read the full transcript, or inspect the packaged host adapters at [pmohacks.com/release-kit/](https://pmohacks.com/release-kit/).*
+*Watch the 1:14 explainer video, read the full transcript, or inspect the packaged host adapters at [pmohacks.com/dev-stage-prod/](https://pmohacks.com/dev-stage-prod/).*
 
 ---
 
@@ -47,16 +47,16 @@ node scripts/test-hooks.mjs
 Run this from the root of your existing project. It copies the governance files, hooks, and scripts cleanly without ever overwriting your existing `README.md`, `LICENSE`, `.gitignore`, or custom project files:
 
 ```bash
-git clone --depth 1 https://github.com/pmohacks/three-gate-release-kit-starter.git /tmp/rk-starter \
-  && bash /tmp/rk-starter/scripts/install-into-repo.sh . \
-  && rm -rf /tmp/rk-starter
+git clone --depth 1 https://github.com/pmohacks/instant-dev-stage-prod.git /tmp/idsp-starter \
+  && bash /tmp/idsp-starter/scripts/install-into-repo.sh . \
+  && rm -rf /tmp/idsp-starter
 ```
 
 ### Option B: Clone standalone and run the 6-check hook test
 
 ```bash
-git clone https://github.com/pmohacks/three-gate-release-kit-starter.git
-cd three-gate-release-kit-starter
+git clone https://github.com/pmohacks/instant-dev-stage-prod.git
+cd instant-dev-stage-prod
 node scripts/bootstrap.mjs
 node scripts/test-hooks.mjs
 ```
@@ -88,7 +88,7 @@ Read SKILL.md and AGENTS.md in this repository. Help me fill _ops/STRATEGY.md wi
 
 ## Free $0 MIT Starter vs. Optional Pro Infrastructure
 
-Everything above is $0 under an MIT licence. If you want the pre-built multi-host infrastructure ready to deploy with zero wiring, the optional packaged tiers live at [pmohacks.com/release-kit/](https://pmohacks.com/release-kit/):
+Everything above is $0 under an MIT licence. If you want the pre-built multi-host infrastructure ready to deploy with zero wiring, the optional packaged tiers live at [pmohacks.com/dev-stage-prod/](https://pmohacks.com/dev-stage-prod/):
 
 | Feature | MIT Starter ($0) | Pro Kit ($49 one-time) | 48-Hour Setup ($295 solo / $750 team) |
 |---|---|---|---|

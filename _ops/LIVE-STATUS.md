@@ -2,7 +2,7 @@
 
 Keep this file strictly under one page. Updated only when syncing milestones or locking shared files.
 
-- **Current Milestone:** Initial setup (`Three-Gate Release Kit v1.1` installed)
+- **Current Milestone:** Initial setup (`Instant Dev-Stage-Prod v1.1` installed)
 - **Step 0 Optional Review (`review.`):** Disposable scratchpad (zero Git clutter)
 - **Gate 1 Dev (`dev.`):** Isolated test DB + password lock + zero Push Live button
 - **Gate 2 Stage (`stage.` / `staging`):** Ready for first Dev-approved feature
