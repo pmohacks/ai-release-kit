@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared local safety hook for Instant Dev-Stage-Prod (Dev -> Stage -> Prod).
+# Shared local safety hook for AI Release Kit (Dev -> Stage -> Prod).
 # Activated per clone via: git config core.hooksPath .github/hooks
 set -euo pipefail
 
@@ -33,7 +33,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
   # 2. Gate 3 guard: Block direct pushes to Production unless explicitly approved via ALLOW_MAIN_PUSH=1.
   if [ "$remote_ref" = "refs/heads/${PROD_BRANCH}" ] && [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
-    echo "BLOCKED: Direct push to '${PROD_BRANCH}' is disabled (Instant Dev-Stage-Prod)." >&2
+    echo "BLOCKED: Direct push to '${PROD_BRANCH}' is disabled (AI Release Kit)." >&2
     echo "Push your work to a Dev branch, review on Staging, or re-run with ALLOW_MAIN_PUSH=1 after explicit owner approval." >&2
     exit 1
   fi

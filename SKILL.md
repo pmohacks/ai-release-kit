@@ -1,9 +1,9 @@
 ---
-name: instant-dev-stage-prod
+name: ai-release-kit
 description: '1-Prompt Dev-Stage-Prod for AI: drop-in AI Skill and release setup giving PMs, BAs, POs, and developers a real Review -> Dev -> Stage -> Prod workflow, Strategic Alignment Gate, /release/ Control Hub, and GitHub Issues Board across Cloudflare Pages, Vercel, Netlify, and GitHub Actions.'
 ---
 
-# Instant Dev-Stage-Prod (`SKILL.md`)
+# AI Release Kit (`SKILL.md`)
 
 Use this skill whenever the user wants to install, configure, or follow a clean **Review (Optional Step 0) -> Dev -> Stage -> Live** pipeline, **Strategic Alignment Gate**, and **GitHub Source-of-Truth Board** across one or more AI agents (Claude, Gemini, ChatGPT, Codex, Cursor, Windsurf, or any `SKILL.md`-compatible agent).
 
