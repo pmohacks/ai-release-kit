@@ -6,7 +6,7 @@
 [![Works With Any AI Agent](https://img.shields.io/badge/AI%20Agents-Claude%20%C2%B7%20Cursor%20%C2%B7%20Gemini%20%C2%B7%20Codex-312E81?style=flat-square)](SKILL.md)
 [![Explainer Video 1:14](https://img.shields.io/badge/Explainer%20Video-1%3A14%20Walkthrough-2563EB?style=flat-square)](https://pmohacks.com/dev-stage-prod/)
 
-**1-Prompt Dev-Stage-Prod for AI: give Claude, Cursor, Gemini, Codex, and Windsurf a real Dev, Stage, and Prod setup in minutes so rough AI edits never break your live site.**
+**1-Prompt Dev-Stage-Prod for AI: ship like a one-person digital agency from day one, even without a coding background. Drop real Review, Dev, Stage, and Prod versioning and deployment controls into Claude, Cursor, Gemini, Codex, or Windsurf in minutes.**
 
 [![Instant Dev-Stage-Prod: 1-Prompt Dev-Stage-Prod for AI](docs/assets/hero-four-gates.png)](https://pmohacks.com/dev-stage-prod/)
 
