@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Automated zero-dependency proof that Three-Gate Release Kit hooks physically block accidental live pushes.
+// Automated zero-dependency proof that AI Release Kit hooks physically block accidental live pushes.
 // Runs inside an isolated temporary folder in os.tmpdir() and leaves your real repository completely untouched.
 
 import { execFileSync } from "child_process";
@@ -61,7 +61,7 @@ function main() {
   }
 
   try {
-    console.log("=== Three-Gate Release Kit: Pre-Push Hook Self-Test ===");
+    console.log("=== AI Release Kit: Pre-Push Hook Self-Test ===");
 
     execFileSync("git", ["init", "--bare", remoteDir], { stdio: "ignore" });
     execFileSync("git", ["clone", remoteDir, workDir], { stdio: "ignore" });

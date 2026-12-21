@@ -4,5 +4,5 @@ Newest decisions first. Only the human owner adds or edits rows here. Every AI a
 
 | Date | Decision | Owner | Reference |
 |---|---|---|---|
-| `YYYY-MM-DD` | Adopt Universal 3-Gate Release Law (`Dev -> Staging -> Production`), Strategic Alignment Anchor, and GitHub Source-of-Truth Board. | Owner | Initial setup |
+| `YYYY-MM-DD` | Adopt AI Release Kit workflow (`Review -> Dev -> Stage -> Prod`), Strategic Alignment Anchor, and GitHub Source-of-Truth Board. | Owner | Initial setup |
 | `YYYY-MM-DD` | Keep Staging behind password lock + `noindex` + isolated test database + live payment key blocker; promote to Production in owner-approved batches only. | Owner | `AGENTS.md` |

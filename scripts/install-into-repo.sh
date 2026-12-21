@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Safe non-destructive installer for Three-Gate Release Kit Starter (MIT).
+# Safe non-destructive installer for AI Release Kit (MIT Starter) (MIT).
 # Copies starter governance, hooks, and scripts into an existing Git repo WITHOUT overwriting your README.md, LICENSE, or user files.
 # Usage: bash scripts/install-into-repo.sh [target-repo-path]
 
@@ -16,7 +16,7 @@ if [ "$KIT_ROOT" = "$TARGET_DIR" ]; then
   exit 0
 fi
 
-echo "=== Installing Three-Gate Release Kit Starter into: ${TARGET_DIR} ==="
+echo "=== Installing AI Release Kit (MIT Starter) into: ${TARGET_DIR} ==="
 
 copy_safe() {
   local rel="$1"

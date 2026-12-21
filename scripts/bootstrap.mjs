@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-step local bootstrap for Three-Gate Release Kit.
+// One-step local bootstrap for AI Release Kit.
 // Configures local Git safety hooks, checks Node/Git/gh toolchain, and creates local dev & staging branches if missing.
 
 import { execFileSync } from "child_process";
@@ -27,7 +27,7 @@ function ensureBranch(name) {
 }
 
 function main() {
-  console.log("=== Three-Gate Release Kit: Bootstrap ===");
+  console.log("=== AI Release Kit: Bootstrap ===");
   console.log(`Node: ${process.version}`);
 
   const hookPath = path.join(ROOT, ".github", "hooks", "pre-push");
@@ -63,7 +63,7 @@ function main() {
   console.log("  1. Review _ops/STRATEGY.md and fill your 90-day goal + hard NOT-doing fences.");
   console.log("  2. Run 'node scripts/alignment-check.mjs' before starting an AI coding session.");
   console.log("  3. Run 'node scripts/test-hooks.mjs' to verify all 6 local pre-push safety checks pass.");
-  console.log("  4. Optional Pro add-on (pmohacks.com/release-kit/): adds review.* Worker, stage.* hub, and host adapters.");
+  console.log("  4. Optional Pro add-on (pmohacks.com/ai-release-kit/): adds review.* Worker, stage.* hub, and host adapters.");
 }
 
 main();
