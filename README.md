@@ -6,7 +6,7 @@
 [![Works With Any AI Agent](https://img.shields.io/badge/AI%20Agents-Claude%20%C2%B7%20Cursor%20%C2%B7%20Gemini%20%C2%B7%20Codex-312E81?style=flat-square)](SKILL.md)
 [![Explainer Video 1:28](https://img.shields.io/badge/Explainer%20Video-1%3A28%20Walkthrough-2563EB?style=flat-square)](https://pmohacks.com/dev-stage-prod/)
 
-**Build fast with AI, without breaking your live site. Paste one prompt into Claude, Cursor, Gemini, Codex, or Windsurf to build like a real agency with Review, Dev, Stage, and Prod controls, plain-English change logs, and a 15-second rollback.**
+**Build fast with AI, without breaking your live site. Build like an agency, without the overhead.** Paste one prompt into Claude, Cursor, Gemini, Codex, or Windsurf to get Review, Dev, Stage, and Prod controls, plain-English change logs, and a 15-second rollback.
 
 [![Instant Dev-Stage-Prod: Build Fast With AI, Without Breaking Your Live Site](docs/assets/hero-four-gates.png)](https://pmohacks.com/dev-stage-prod/)
 
