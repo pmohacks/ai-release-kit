@@ -1140,6 +1140,12 @@ await test("22. Hardening (Snyk W008, W011, W012, W013): Clean .env.example & ex
     false,
     "README.md must not instruct unpinned git clone into /tmp + execute",
   );
+
+  // Socket workflow hardening: PR workflow uses least-privilege permissions, persist-credentials: false, and SHA-pinned actions
+  const prWorkflow = fs.readFileSync(path.join(ROOT, "adapters/github-actions/workflows/ai-notes-check.yml"), "utf8");
+  assert.match(prWorkflow, /contents:\s*read/, "ai-notes-check.yml must declare explicit read-only contents permission");
+  assert.match(prWorkflow, /persist-credentials:\s*false/, "ai-notes-check.yml must set persist-credentials: false on checkout");
+  assert.equal(/uses:\s*actions\/[^@\s]+@v\d+/i.test(prWorkflow), false, "ai-notes-check.yml must pin GitHub Actions to immutable commit SHAs");
 });
 
 console.log(`\nSummary: ${passed} passed, ${process.exitCode ? 1 : 0} failed`);
