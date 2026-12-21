@@ -4,21 +4,21 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-0F766E?style=flat-square)](scripts/test-hooks.mjs)
 [![Node 18+](https://img.shields.io/badge/Node-18%2B-1E40AF?style=flat-square)](scripts/bootstrap.mjs)
 [![Works With Any AI Agent](https://img.shields.io/badge/AI%20Agents-Claude%20%C2%B7%20Cursor%20%C2%B7%20Gemini%20%C2%B7%20Codex-312E81?style=flat-square)](SKILL.md)
-[![Explainer Video 1:14](https://img.shields.io/badge/Explainer%20Video-1%3A14%20Walkthrough-2563EB?style=flat-square)](https://pmohacks.com/dev-stage-prod/)
+[![Explainer Video 1:28](https://img.shields.io/badge/Explainer%20Video-1%3A28%20Walkthrough-2563EB?style=flat-square)](https://pmohacks.com/dev-stage-prod/)
 
-**1-Prompt Dev-Stage-Prod for AI: ship like a one-person digital agency from day one, even without a coding background. Drop real Review, Dev, Stage, and Prod versioning and deployment controls into Claude, Cursor, Gemini, Codex, or Windsurf in minutes.**
+**Ship AI updates like a real agency, without breaking what already worked. Paste one prompt into Claude, Cursor, Gemini, Codex, or Windsurf to stop silent regressions and track every change with Review, Dev, Stage, and Prod controls.**
 
-[![Instant Dev-Stage-Prod: 1-Prompt Dev-Stage-Prod for AI](docs/assets/hero-four-gates.png)](https://pmohacks.com/dev-stage-prod/)
+[![Instant Dev-Stage-Prod: Ship AI Updates Like a Real Agency](docs/assets/hero-four-gates.png)](https://pmohacks.com/dev-stage-prod/)
 
-*Watch the 1:14 explainer video, read the full transcript, or inspect the packaged host adapters at [pmohacks.com/dev-stage-prod/](https://pmohacks.com/dev-stage-prod/).*
+*Watch the 1:28 problem-first explainer video, read the full transcript, or inspect the packaged host adapters at [pmohacks.com/dev-stage-prod/](https://pmohacks.com/dev-stage-prod/).*
 
 ---
 
 ## Why this exists
 
-Most solo founders and small teams host private websites and apps in GitHub Free repositories, which do not include server-side branch protection. When an AI coding agent believes a fix is finished, running a single push command can drop half-checked code straight onto `main` or test a preview checkout against live payment keys before you even finish reading the diff.
+Building with AI feels effortless at first. You ask for one small tweak, then another, then another. Four prompts later, you notice a button stopped working, spacing shifted, or an older feature changed, and you have no idea which prompt broke it or how to get back to the version that worked.
 
-Instead of relying on polite prompt reminders alone, this repository puts hard git guardrails and shared AI rules directly inside your codebase. Think of **Step 0 Review** like inspecting rough mockups locally on your laptop before pushing code to **Dev** for proper code review, then stacking approved updates in **Stage** with safe test billing before touching **Production**.
+Instead of relying on polite prompt reminders alone, this repository drops hard git guardrails, plain-English change logs, and real agency separation directly inside your project. Think of **Step 0 Review** like inspecting rough mockups locally before pushing code to **Dev** for proper code review, then stacking approved updates in **Stage** with safe test billing before touching **Production**.
 
 ---
 
