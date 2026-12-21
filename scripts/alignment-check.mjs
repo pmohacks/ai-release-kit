@@ -15,22 +15,9 @@ function readSafe(rel) {
 }
 
 function section(text, headingStart) {
-  const lines = String(text || "").split(/\r?\n/);
-  const needle = headingStart.toLowerCase();
-  let capturing = false;
-  const out = [];
-  for (const line of lines) {
-    if (/^##\s+/.test(line)) {
-      if (capturing) break;
-      if (line.toLowerCase().includes(needle)) {
-        capturing = true;
-      }
-      continue;
-    }
-    if (capturing) out.push(line);
-  }
-  const body = out.join("\n").trim();
-  return body || "(Not set yet)";
+  const re = new RegExp(`^##\\s+.*${headingStart}.*$([\\s\\S]*?)(?=^##\\s+|\\Z)`, "mi");
+  const m = text.match(re);
+  return m ? m[1].trim() : "(Not set yet)";
 }
 
 function main() {

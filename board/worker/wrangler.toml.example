@@ -1,0 +1,21 @@
+name = "ai-release-kit-board-sync"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+GITHUB_REPO = "your-org/your-repo"
+ALLOWED_ORIGIN = "https://stage.example.com"
+
+# 15-minute backup sync in addition to instant GitHub webhook updates
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-release-kit-board"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Required Cloudflare Worker secrets (set via CLI or Dashboard, NEVER in this file):
+#   npx wrangler secret put GH_TOKEN
+#   npx wrangler secret put GH_WEBHOOK_SECRET
+#   npx wrangler secret put BOARD_READ_TOKEN

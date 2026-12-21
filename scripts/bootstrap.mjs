@@ -61,9 +61,9 @@ function main() {
 
   console.log("\nNext steps:");
   console.log("  1. Review _ops/STRATEGY.md and fill your 90-day goal + hard NOT-doing fences.");
-  console.log("  2. Run 'node scripts/alignment-check.mjs' before starting an AI coding session.");
-  console.log("  3. Run 'node scripts/test-hooks.mjs' to verify all 6 local pre-push safety checks pass.");
-  console.log("  4. Optional Pro add-on (pmohacks.com/ai-release-kit/): adds review.* Worker, stage.* hub, and host adapters.");
+  console.log("  2. Optional Step 0: Use review/worker/ if you want throwaway review.* visual mockups.");
+  console.log("  3. Run 'node scripts/alignment-check.mjs' to verify alignment output.");
+  console.log("  4. Run 'node tests/verify-kit.mjs' to verify hooks, Review, Dev, Stage, and guards.");
 }
 
 main();

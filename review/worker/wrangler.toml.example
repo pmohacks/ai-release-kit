@@ -1,0 +1,23 @@
+# Copy this file to wrangler.toml before deploying the Step 0 Review Scratchpad Worker.
+# Replace REPLACE_WITH_YOUR_KV_NAMESPACE_ID with output from:
+#   npx wrangler kv namespace create REVIEW_KV
+
+name = "ai-release-kit-review"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+PROJECT_NAME = "My Project"
+DEFAULT_TTL_DAYS = "14"
+
+[[kv_namespaces]]
+binding = "REVIEW_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Attach custom domain review.yourdomain.com in Cloudflare Dashboard:
+# Workers & Pages -> ai-release-kit-review -> Settings -> Domains & Routes -> Add -> Custom domain
+#
+# Required Cloudflare Worker secrets (set via CLI or Dashboard, NEVER in this file):
+#   npx wrangler secret put REVIEW_PASSWORD
+#   npx wrangler secret put REVIEW_GATE_KEY
+#   npx wrangler secret put REVIEW_PUBLISH_TOKEN

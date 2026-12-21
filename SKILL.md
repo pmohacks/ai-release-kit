@@ -1,6 +1,6 @@
 ---
 name: ai-release-kit
-description: '1-Prompt Dev-Stage-Prod for AI: drop-in AI Skill and release setup giving PMs, BAs, POs, and developers a real Review -> Dev -> Stage -> Prod workflow, Strategic Alignment Gate, /release/ Control Hub, and GitHub Issues Board across Cloudflare Pages, Vercel, Netlify, and GitHub Actions.'
+description: 'AI Release Kit (100% $0 MIT): drop-in AI Skill and release setup giving PMs, BAs, POs, vibe coders, and developers a real Review -> Dev -> Stage -> Prod workflow, Strategic Alignment Gate, /release/ Control Hub, and GitHub Issues Board across Cloudflare Pages, Vercel, Netlify, and GitHub Actions.'
 ---
 
 # AI Release Kit (`SKILL.md`)
@@ -23,7 +23,7 @@ Use this skill whenever the user wants to install, configure, or follow a clean 
 5. **Gate 3: Live (`yourdomain.com`):** `main` updates ONLY when tests pass on the exact Stage commit and the owner explicitly approves pushing the Stage batch live. Local `.github/hooks/pre-push` blocks unapproved pushes to `main` and `staging`.
 6. **Universal Deliverable-Ticket Law:** Every real code/content deliverable (or any Step 0 mockup promoted via **Build this**) gets a GitHub Issue ticket (`stage:intake` through `stage:done`). Keep ticket discussions on the ticket, never buried in chat.
 7. **Cross-AI Review Gate:** A second AI (or separate fresh review pass) verifies diffs for bugs, regressions, security leaks, shared-file conflicts, and alignment drift, posting `Approved` or `Changes requested` before owner Dev sign-off.
-8. **Conflict-Free Notes & Zero Hardcoded Secrets:** Every Dev branch push adds a unique file via `node scripts/ai-notes.mjs add`. Keep `REVIEW_PASSWORD`, `DEV_PASSWORD`, `STAGING_PASSWORD`, `REVIEW_PUBLISH_TOKEN`, and `GITHUB_RELEASE_TOKEN` strictly in environment secrets (never hardcoded or in Production).
+8. **Conflict-Free Notes & Zero Hardcoded Secrets:** Every Dev branch push adds a unique file via `node scripts/ai-notes.mjs add`. Keep `REVIEW_PASSWORD`, `DEV_PASSWORD`, `STAGING_PASSWORD`, `REVIEW_GATE_KEY`, `DEV_GATE_KEY`, `STAGING_GATE_KEY`, `REVIEW_PUBLISH_TOKEN`, `BOARD_READ_TOKEN`, and `GITHUB_RELEASE_TOKEN` strictly in environment secrets (never hardcoded or in Production). Use 12+ character passphrases (such as 4 random words).
 
 ---
 
@@ -59,10 +59,10 @@ Using the user's answers, automatically execute:
 1. Run `node scripts/bootstrap.mjs` to activate `.github/hooks/pre-push` (`git config core.hooksPath .github/hooks`) and create local `dev` and `staging` branches if missing.
 2. Fill `_ops/STRATEGY.md` with their 90-day goal, target user, top 3 priorities, and hard "NOT Doing" fences.
 3. Fill `_ops/DECISIONS.md` with an initial row recording today's setup choices (including clean `review.` -> `dev.` -> `stage.` -> live domains).
-4. Wire the chosen hosting adapter from `adapters/` (`cloudflare-pages`, `vercel`, `netlify`, or `github-actions`) and copy `adapters/shared/release-core.mjs`.
+4. Wire the chosen hosting adapter using `bash scripts/install-into-repo.sh /path/to/repo --host <cloudflare|vercel|netlify|github>` (add `--with-review` and/or `--with-board` as needed) so `release-core.mjs` import paths are wired automatically.
 5. If user opted into Step 0 Review, copy `review/worker/wrangler.toml.example` -> `review/worker/wrangler.toml` with their `PROJECT_NAME` and prepare `review/publish-review.mjs`.
 6. Verify `gh auth status`. If authenticated, run `node scripts/setup-labels.mjs`.
-7. Run `node tests/verify-kit.mjs` to prove all 15 local/security/guardrail tests pass before anything goes online.
+7. Run `node tests/verify-kit.mjs` to prove all 19 local/security/guardrail tests pass before anything goes online.
 
 ### Phase 3: Literal Click-by-Click Browser Actions (Only Where Human Login Is Required)
 Give exact numbered steps naming exact URLs, left-sidebar vs top-right buttons, scopes, and copy-once warnings:
@@ -81,10 +81,11 @@ Give exact numbered steps naming exact URLs, left-sidebar vs top-right buttons, 
 
 #### Part B: Configure Environment Variables (`dev.`, `stage.`, Optional `review.`, and Live)
 Give ONLY the matching block from `SETUP-GUIDE.md`, highlighting:
-- **Production:** Set ONLY `ENVIRONMENT=production` and `PRODUCTION_HOSTS`. Never add `GITHUB_RELEASE_TOKEN`, `STAGING_PASSWORD`, `DEV_PASSWORD`, or `REVIEW_PASSWORD` to Production.
-- **Stage (`stage.yourdomain.com`, branch `staging`):** Set `ENVIRONMENT=stage`, `STAGING_PASSWORD`, `GITHUB_RELEASE_TOKEN`, `PRODUCTION_HOSTS`, plus optional `STAGING_REDIRECT_FROM=staging.yourdomain.com` and `STAGING_CANONICAL_HOST=stage.yourdomain.com`.
-- **Dev (`dev.yourdomain.com`, `dev` or feature previews):** Set `ENVIRONMENT=dev`, `DEV_HOSTS=dev.yourdomain.com`, `DEV_PASSWORD`, and `PRODUCTION_HOSTS` (with NO `GITHUB_RELEASE_TOKEN` so Dev never gets a Push Live button).
-- **Optional Step 0 (`review.yourdomain.com`):** Run `wrangler kv namespace create REVIEW_KV`, set `REVIEW_PASSWORD` + `REVIEW_PUBLISH_TOKEN` secrets, and `wrangler deploy` in `review/worker/`.
+- **Production:** Set ONLY `ENVIRONMENT=production` and `PRODUCTION_HOSTS`. Never add `GITHUB_RELEASE_TOKEN`, `STAGING_PASSWORD`, `DEV_PASSWORD`, `REVIEW_PASSWORD`, or `*_GATE_KEY` to Production.
+- **Stage (`stage.yourdomain.com`, branch `staging`):** Set `ENVIRONMENT=stage`, `STAGING_PASSWORD` (12+ char passphrase), `STAGING_GATE_KEY` (32+ char random secret pepper), `GITHUB_RELEASE_TOKEN`, `PRODUCTION_HOSTS`, plus optional `STAGING_REDIRECT_FROM=staging.yourdomain.com` and `STAGING_CANONICAL_HOST=stage.yourdomain.com`.
+- **Dev (`dev.yourdomain.com`, `dev` or feature previews):** Set `ENVIRONMENT=dev`, `DEV_HOSTS=dev.yourdomain.com`, `DEV_PASSWORD` (12+ char passphrase), `DEV_GATE_KEY` (32+ char random secret), and `PRODUCTION_HOSTS` (with NO `GITHUB_RELEASE_TOKEN` so Dev never gets a Push Live button).
+- **Optional Step 0 (`review.yourdomain.com`):** Run `wrangler kv namespace create REVIEW_KV`, set `REVIEW_PASSWORD` + `REVIEW_GATE_KEY` + `REVIEW_PUBLISH_TOKEN` secrets, and `wrangler deploy` in `review/worker/`.
+- **Optional Live Web Board (`board/worker/`):** Set `BOARD_READ_TOKEN` (Worker fails closed with `503` unless `BOARD_READ_TOKEN` or `BOARD_PUBLIC=true` is explicitly configured) and `ALLOWED_ORIGIN` (no wildcard `*` CORS).
 
 ### Phase 4: Verify & Hand Off Day-1 Routine
 1. Confirm `dev.yourdomain.com` prompts for password (`401`) and returns `404` on `/release/`.

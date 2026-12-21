@@ -1,0 +1,97 @@
+name: AI Release Kit Controls (Generic Adapter)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Release action to run"
+        required: true
+        type: choice
+        options:
+          - sync_staging
+          - push_live
+          - rollback_live
+      confirm:
+        description: "Type YES to confirm push_live or rollback_live"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-control:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.action == 'sync_staging' && 'staging' || 'production' }}
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git identity
+        run: |
+          git config user.name "ai-release-kit-release-bot"
+          git config user.email "release-bot@users.noreply.github.com"
+
+      - name: 1. Add Live Updates to Staging (non-destructive merge)
+        if: inputs.action == 'sync_staging'
+        env:
+          PROD_BRANCH: ${{ vars.PROD_BRANCH || 'main' }}
+          STAGING_BRANCH: ${{ vars.STAGING_BRANCH || 'staging' }}
+        run: |
+          git fetch origin "$PROD_BRANCH" "$STAGING_BRANCH"
+          git checkout "$STAGING_BRANCH"
+          git merge --no-edit "origin/$PROD_BRANCH"
+          git push origin "$STAGING_BRANCH"
+
+      - name: 2. Push Staging Batch Live (refuses if behind Production)
+        if: inputs.action == 'push_live'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          PROD_BRANCH: ${{ vars.PROD_BRANCH || 'main' }}
+          STAGING_BRANCH: ${{ vars.STAGING_BRANCH || 'staging' }}
+        run: |
+          if [ "$CONFIRM" != "YES" ]; then
+            echo "BLOCKED: You must type YES in confirm to push Staging live." >&2
+            exit 1
+          fi
+          git fetch origin "$PROD_BRANCH" "$STAGING_BRANCH"
+          BEHIND=$(git rev-list --count "origin/$STAGING_BRANCH..origin/$PROD_BRANCH")
+          AHEAD=$(git rev-list --count "origin/$PROD_BRANCH..origin/$STAGING_BRANCH")
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "Staging already matches Production. Nothing to publish."
+            exit 0
+          fi
+          if [ "$BEHIND" -gt 0 ]; then
+            echo "BLOCKED: Stage is $BEHIND commit(s) behind Live (including recent Live updates or rollbacks). Run sync_staging first." >&2
+            exit 1
+          fi
+          git checkout "$PROD_BRANCH"
+          git merge --no-edit "origin/$STAGING_BRANCH" -m "release: push Stage batch live to Production"
+          git push origin "$PROD_BRANCH"
+
+      - name: 3. Roll Back Live to Previous Release (forward-only commit + double-rollback lock)
+        if: inputs.action == 'rollback_live'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          PROD_BRANCH: ${{ vars.PROD_BRANCH || 'main' }}
+        run: |
+          if [ "$CONFIRM" != "YES" ]; then
+            echo "BLOCKED: You must type YES in confirm to roll back Production." >&2
+            exit 1
+          fi
+          git fetch origin "$PROD_BRANCH"
+          git checkout "$PROD_BRANCH"
+          CUR_MSG=$(git log -1 --pretty=%s)
+          if echo "$CUR_MSG" | grep -iqE '^revert:\s*roll back'; then
+            echo "BLOCKED: Double-rollback lock active. Live is already on a rollback commit. Ship a reviewed fix forward from Dev -> Stage instead." >&2
+            exit 1
+          fi
+          TARGET=$(git rev-parse "${PROD_BRANCH}^")
+          TREE=$(git rev-parse "${TARGET}^{tree}")
+          NEW_COMMIT=$(git commit-tree "$TREE" -p HEAD -m "revert: roll back Production to previous release ${TARGET:0:7}")
+          git reset --hard "$NEW_COMMIT"
+          git push origin "$PROD_BRANCH"

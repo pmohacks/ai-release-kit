@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AI Release Kit Board | GitHub Source of Truth</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#F8FAFC;--ink:#0F172A;--muted:#475569;--card:#FFFFFF;--amber:#FACC15;--green:#15803D;--border:#CBD5E1}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--ink);color:#fff;padding:14px 18px;border-bottom:4px solid var(--amber);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+  .brand{font-weight:900;font-size:16px;display:flex;align-items:center;gap:10px}
+  .badge{background:var(--amber);color:var(--ink);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:900;text-transform:uppercase}
+  .meta{font-size:12px;color:#CBD5E1;font-weight:600}
+  .filters{max-width:1400px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .fbtn{min-height:38px;padding:6px 12px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:800 12px/1 inherit;cursor:pointer}
+  .fbtn.active{background:var(--amber)}
+  .board{max-width:1400px;margin:0 auto;padding:14px 16px 40px;display:grid;grid-template-columns:repeat(6,minmax(210px,1fr));gap:12px;overflow-x:auto}
+  .col{background:#E2E8F0;border:2px solid var(--ink);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:420px}
+  .col-head{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;padding:2px 4px}
+  .count{background:var(--ink);color:#fff;border-radius:99px;padding:2px 8px;font-size:11px}
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:11px;box-shadow:0 3px 0 var(--ink);cursor:pointer;text-align:left;display:grid;gap:7px;width:100%}
+  .card:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:800}
+  .turn{padding:2px 7px;border-radius:5px;background:#FEF9C3;border:1px solid var(--ink);color:var(--ink)}
+  .turn.owner{background:var(--amber)}
+  .turn.done{background:#DCFCE7;color:#14532D}
+  .title{font-weight:900;font-size:13px;line-height:1.3}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;border:1px solid var(--border);background:#F8FAFC}
+  .chip.drift{background:#FFEDD5;border-color:#C2410C;color:#9A3412}
+  .chip.aligned{background:#DCFCE7;border-color:#15803D;color:#14532D}
+  dialog{border:3px solid var(--ink);border-radius:14px;padding:0;max-width:540px;width:92%;box-shadow:0 8px 0 var(--ink)}
+  dialog::backdrop{background:rgba(15,23,42,.6)}
+  .dlg-head{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .dlg-body{padding:16px;display:grid;gap:12px;max-height:70vh;overflow-y:auto}
+  .comment{background:#F8FAFC;border:1.5px solid var(--border);border-radius:8px;padding:10px}
+  .comment b{font-size:12px}
+  .comment p{margin:4px 0 0;font-size:13px}
+  .close-btn{min-height:36px;padding:6px 12px;border-radius:8px;border:2px solid var(--amber);background:var(--amber);color:var(--ink);font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="badge">6-STAGE BOARD</span><span>GitHub Source of Truth</span></div>
+  <div class="meta" id="syncMeta">Loading live board...</div>
+</header>
+<div class="filters" role="group" aria-label="Filter tickets">
+  <button class="fbtn active" data-filter="all">All Tickets</button>
+  <button class="fbtn" data-filter="owner">Waiting on Owner</button>
+  <button class="fbtn" data-filter="aligned">Aligned Only</button>
+  <button class="fbtn" data-filter="drift">Sandbox / Drift</button>
+</div>
+<main class="board" id="board"></main>
+<dialog id="drawer" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <strong id="dlgTitle">Ticket</strong>
+    <button class="close-btn" id="closeDlg" type="button">Close</button>
+  </div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+<script>
+(function(){
+  const STAGES = ["Intake", "Building", "AI Review", "Your Eyes", "Staging", "Done"];
+  const SAMPLE = [
+    { number: 14, title: "Add test billing guard on Staging", stage: "Staging", whose_turn: "Owner", alignment: "Aligned", priority: "P1", builder: "builder:claude", html_url: "#", comments: [{ author: "Claude", body: "Built payment-guard.mjs and passed all 6 unit checks." }, { author: "Gemini", body: "Approved: confirmed sk_live_ keys throw immediately on Staging." }] },
+    { number: 15, title: "Onboarding checklist mobile fix", stage: "Your Eyes", whose_turn: "Owner", alignment: "Aligned", priority: "P2", builder: "builder:gemini", html_url: "#", comments: [{ author: "Gemini", body: "Fixed 375px tap target spacing." }, { author: "Claude", body: "Approved: zero sideways scroll on 320px to 1280px." }] },
+    { number: 16, title: "Add webhook retry queue", stage: "AI Review", whose_turn: "Reviewer AI", alignment: "Aligned", priority: "P1", builder: "builder:claude", html_url: "#", comments: [{ author: "Claude", body: "PR opened. Ready for independent AI review." }] },
+    { number: 17, title: "Explore Slack digest bot", stage: "Building", whose_turn: "Gemini", alignment: "Sandbox / Drift", priority: "P3", builder: "builder:gemini", html_url: "#", comments: [{ author: "Gemini", body: "Tagged drift-experiment on Dev branch so main priorities stay clean." }] },
+    { number: 18, title: "Add quick-start video clip", stage: "Intake", whose_turn: "Owner", alignment: "Aligned", priority: "P2", builder: "team", html_url: "#", comments: [] },
+    { number: 12, title: "Password-locked Private Staging", stage: "Done", whose_turn: "Complete", alignment: "Aligned", priority: "P1", builder: "builder:claude", html_url: "#", comments: [{ author: "Owner", body: "Published batch live via /release/ Hub." }] }
+  ];
+
+  let allTickets = [];
+  let activeFilter = "all";
+  const boardEl = document.getElementById("board");
+  const metaEl = document.getElementById("syncMeta");
+  const dlg = document.getElementById("drawer");
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function safeExternalHref(u) {
+    const s = String(u || "").trim();
+    return /^https:\/\/[^\s]+$/i.test(s) ? s : "";
+  }
+
+  function render() {
+    const list = allTickets.filter((t) => {
+      if (activeFilter === "owner") return t.whose_turn === "Owner";
+      if (activeFilter === "aligned") return t.alignment === "Aligned";
+      if (activeFilter === "drift") return t.alignment !== "Aligned";
+      return true;
+    });
+    boardEl.innerHTML = STAGES.map((stage) => {
+      const cards = list.filter((t) => t.stage === stage);
+      return `<section class="col" aria-label="${esc(stage)}">
+        <div class="col-head"><span>${esc(stage)}</span><span class="count">${cards.length}</span></div>
+        ${cards.map((t) => `
+          <button type="button" class="card" data-num="${t.number}">
+            <div class="card-top"><span>#${t.number} &middot; ${esc(t.priority)}</span><span class="turn ${t.whose_turn === "Owner" ? "owner" : t.whose_turn === "Complete" ? "done" : ""}">${esc(t.whose_turn)}</span></div>
+            <div class="title">${esc(t.title)}</div>
+            <div class="chips">
+              <span class="chip ${t.alignment === "Aligned" ? "aligned" : "drift"}">${esc(t.alignment)}</span>
+              <span class="chip">${(t.comments || []).length} notes</span>
+            </div>
+          </button>`).join("")}
+      </section>`;
+    }).join("");
+  }
+
+  boardEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-num]");
+    if (!btn) return;
+    const t = allTickets.find((x) => String(x.number) === btn.dataset.num);
+    if (!t) return;
+    document.getElementById("dlgTitle").textContent = `#${t.number}: ${t.title}`;
+    const comments = (t.comments || []).length
+      ? t.comments.map((c) => `<div class="comment"><b>${esc(c.author)}</b><p>${esc(c.body)}</p></div>`).join("")
+      : `<p>No comments posted on this ticket yet.</p>`;
+    const safeUrl = safeExternalHref(t.html_url);
+    document.getElementById("dlgBody").innerHTML = `
+      <div><strong>Stage:</strong> ${esc(t.stage)} &middot; <strong>Turn:</strong> ${esc(t.whose_turn)} &middot; <strong>Alignment:</strong> ${esc(t.alignment)}</div>
+      ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener">Open Ticket on GitHub &rarr;</a>` : ""}
+      <div><strong>Ticket Thread</strong></div>
+      ${comments}`;
+    dlg.showModal();
+  });
+
+  document.getElementById("closeDlg").addEventListener("click", () => dlg.close());
+  document.querySelectorAll(".fbtn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".fbtn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      activeFilter = b.dataset.filter;
+      render();
+    });
+  });
+
+  fetch("/api/board")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((data) => {
+      allTickets = data.tickets || [];
+      metaEl.textContent = `Synced: ${data.lastSyncAt || "Live"}`;
+      render();
+    })
+    .catch(() => {
+      allTickets = SAMPLE;
+      metaEl.textContent = "Preview Mode (sample data shown until connected to /api/board)";
+      render();
+    });
+})();
+</script>
+</body>
+</html>

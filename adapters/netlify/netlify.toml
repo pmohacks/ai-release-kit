@@ -1,0 +1,14 @@
+# Netlify configuration for AI Release Kit
+
+[[edge_functions]]
+  path = "/*"
+  function = "staging-gate"
+
+[context.branch-deploy]
+  [context.branch-deploy.environment]
+    ENVIRONMENT = "staging"
+
+[context.branch-deploy.headers]
+  for = "/*"
+  [context.branch-deploy.headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"

@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+// Refreshes static fallback data for the /release/ Hub from local Git, _ops/staging-batch.json, and optional gh PR list.
+// Usage:
+//   node scripts/staging-release-status.mjs [--out adapters/cloudflare-pages/functions/staging-release-data.js]
+
+import { execFileSync } from "child_process";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+
+function parseArgs(argv) {
+  const out = { outFile: path.join(ROOT, "adapters", "cloudflare-pages", "functions", "staging-release-data.js") };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--out" && argv[i + 1]) out.outFile = path.resolve(ROOT, argv[++i]);
+  }
+  return out;
+}
+
+function run(cmd, args) {
+  try {
+    return execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "";
+  }
+}
+
+function detectRepo() {
+  if (process.env.GITHUB_REPO) return process.env.GITHUB_REPO.trim();
+  const url = run("git", ["remote", "get-url", "origin"]);
+  const m = url.match(/github\.com[:/]([^/]+\/[^/.]+?)(?:\.git)?$/i);
+  return m ? m[1] : "";
+}
+
+function cleanTitle(raw) {
+  const cleaned = String(raw || "")
+    .replace(/^Merge pull request #\d+ from [^:]+:\s*/i, "")
+    .replace(/^Merge pull request #\d+ from \S+\s*/i, "")
+    .replace(/^Merge pull request #\d+:\s*/i, "")
+    .replace(/^(feat|fix|ops|docs|chore|refactor|test)(\([^)]+\))?:\s*/i, "")
+    .replace(/\s*\(#\d+\)\s*$/, "")
+    .trim();
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : "";
+}
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+function main() {
+  const { outFile } = parseArgs(process.argv.slice(2));
+  const prodBranch = process.env.PROD_BRANCH || "main";
+  const baseRef = run("git", ["rev-parse", "--verify", `origin/${prodBranch}`]) ? `origin/${prodBranch}` : prodBranch;
+  const mainSha = run("git", ["rev-parse", "--short", baseRef]) || "unknown";
+  const headSha = run("git", ["rev-parse", "--short", "HEAD"]) || "unknown";
+  const behind = Number(run("git", ["rev-list", "--count", `HEAD..${baseRef}`]) || 0);
+  const ahead = Number(run("git", ["rev-list", "--count", `${baseRef}..HEAD`]) || 0);
+
+  const batchFile = path.join(ROOT, "_ops", "staging-batch.json");
+  let stacked = [];
+  if (fs.existsSync(batchFile)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(batchFile, "utf8"));
+      if (Array.isArray(parsed.items)) stacked = parsed.items;
+    } catch {
+      // ignore invalid JSON
+    }
+  }
+  if (stacked.length === 0 && ahead > 0) {
+    const rawLog = run("git", ["log", "--no-merges", "--format=%s|%cs", `${baseRef}..HEAD`]);
+    stacked = rawLog
+      .split("\n")
+      .filter(Boolean)
+      .slice(0, 8)
+      .map((line, i) => {
+        const [subj, date] = line.split("|");
+        return {
+          id: `commit-${i}`,
+          title: cleanTitle(subj),
+          summary: "Approved and stacked on Staging, waiting for next batch release.",
+          owner: "Team",
+          added: fmtDate(date),
+          links: [{ label: "Open Staging Home", href: "/" }],
+        };
+      });
+  }
+
+  let pipeline = [];
+  const repo = detectRepo();
+  if (repo) {
+    const prJson = run("gh", [
+      "pr", "list", "-R", repo, "--limit", "25",
+      "--json", "number,title,headRefName,isDraft,updatedAt",
+    ]);
+    if (prJson) {
+      try {
+        pipeline = JSON.parse(prJson).map((p) => ({
+          title: cleanTitle(p.title),
+          owner: /^claude\//i.test(p.headRefName) ? "Claude" : /^gemini\//i.test(p.headRefName) ? "Gemini" : "Dev",
+          stage: p.isDraft ? "Draft" : "Waiting for Staging OK",
+          updated: fmtDate(p.updatedAt),
+        }));
+      } catch {
+        // ignore gh output error
+      }
+    }
+  }
+
+  const liveRaw = run("git", ["log", "--first-parent", "-n", "6", "--format=%s%x1f%cI%x1e", baseRef]);
+  const recentlyLive = liveRaw
+    .split("\x1e")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      const [subj, iso] = entry.split("\x1f");
+      return { title: cleanTitle(subj) || "Baseline commit", date: fmtDate(iso) };
+    });
+
+  const now = new Date();
+  const data = {
+    updatedAt: now.toISOString(),
+    updatedLabel: now.toLocaleString("en-CA", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC",
+    sync: {
+      syncedWithProd: behind === 0,
+      commitsBehindMain: behind,
+      commitsAheadOfMain: ahead,
+      stagingRef: headSha,
+      prodRef: mainSha,
+    },
+    stackedOnStaging: stacked,
+    inPipeline: pipeline,
+    recentlyLive,
+  };
+
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  const content = `// Auto-generated by scripts/staging-release-status.mjs\nexport const RELEASE_DATA = ${JSON.stringify(data, null, 2)};\n`;
+  fs.writeFileSync(outFile, content, "utf8");
+  console.log(`Updated ${path.relative(ROOT, outFile)} (behind=${behind}, ahead=${ahead}, stacked=${stacked.length}, pipeline=${pipeline.length})`);
+}
+
+main();

@@ -1,0 +1,32 @@
+name: Handoff Note & Secret Guard
+
+on:
+  pull_request:
+    branches:
+      - main
+      - staging
+
+jobs:
+  verify-handoff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify conflict-free AI handoff note
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git fetch origin "${GITHUB_BASE_REF}:${GITHUB_BASE_REF}" || true
+          node scripts/ai-notes.mjs check --base "origin/${GITHUB_BASE_REF}" --head HEAD --branch "${GITHUB_HEAD_REF}"
+
+      - name: Run kit verification suite
+        run: node tests/verify-kit.mjs

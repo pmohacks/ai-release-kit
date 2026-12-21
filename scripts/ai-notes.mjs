@@ -259,7 +259,9 @@ function cmdCheck(args) {
   console.log(`AI session note verified (${noteFiles.join(", ")}).`);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain =
+  process.argv[1] &&
+  fs.realpathSync(path.resolve(process.argv[1])) === fs.realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0] || "recent";
