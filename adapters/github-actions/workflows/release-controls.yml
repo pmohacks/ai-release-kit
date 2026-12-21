@@ -1,3 +1,5 @@
+# Strictly human-gated release controls (manual workflow_dispatch only, never triggered by PRs or external comments).
+# Pair with GitHub Settings -> Environments -> production -> Required reviewers before enabling.
 name: AI Release Kit Controls (Generic Adapter)
 
 on:
@@ -93,5 +95,5 @@ jobs:
           TARGET=$(git rev-parse "${PROD_BRANCH}^")
           TREE=$(git rev-parse "${TARGET}^{tree}")
           NEW_COMMIT=$(git commit-tree "$TREE" -p HEAD -m "revert: roll back Production to previous release ${TARGET:0:7}")
-          git reset --hard "$NEW_COMMIT"
+          git merge --ff-only "$NEW_COMMIT"
           git push origin "$PROD_BRANCH"

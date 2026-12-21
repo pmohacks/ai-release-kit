@@ -49,7 +49,7 @@ Keeping **Optional Review (`review.yourdomain.com`)** as a throwaway KV scratchp
 
 ```bash
 export REVIEW_BASE_URL="https://review.yourdomain.com"
-export REVIEW_PUBLISH_TOKEN="your-publish-token"
+export REVIEW_PUBLISH_TOKEN="<your-review-publish-token>"
 
 node review/publish-review.mjs \
   --slug pricing-v2 \

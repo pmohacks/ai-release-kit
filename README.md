@@ -1,6 +1,6 @@
 # AI Release Kit (100% $0 MIT)
 
-**Stop AI coding tools from pushing straight to live.** Drop-in **Review -> Dev -> Stage -> Production** release guardrails, password-locked previews, `/release/` Control Hub, 4 host adapters, `$0` live payment blocker, 6-Stage GitHub Board, and 19 automated security checks. Everything is **100% free and open source under the standard MIT licence** with zero paywalls, zero upsells, and zero vendor lock-in.
+**Stop AI coding tools from pushing straight to live.** Drop-in **Review -> Dev -> Stage -> Production** release guardrails, fail-closed password-locked previews, `/release/` Control Hub, 4 host adapters, `$0` live payment blocker, 6-Stage GitHub Board, and 22 automated security checks. Everything is **100% free and open source under the standard MIT licence** with zero paywalls, zero upsells, and zero vendor lock-in.
 
 Interactive explainer & live walkthrough: [pmohacks.com/ai-release-kit/](https://pmohacks.com/ai-release-kit/)
 
@@ -10,13 +10,25 @@ Four small AI tweaks in a row should never leave you wondering which prompt sile
 
 ---
 
-## Install Into Any Existing Repo (1 Command)
+## Install & Review Safely (Read-First Workflow)
 
-Clone AI Release Kit once and install safely into your project without touching your existing `README.md`, `LICENSE`, or source code:
+### 1. Add the AI Skill First (Recommended)
+Install the portable `SKILL.md` workflow and inspect it before applying any changes to your repository:
 
 ```bash
-git clone https://github.com/pmohacks/ai-release-kit.git /tmp/ai-release-kit
-bash /tmp/ai-release-kit/scripts/install-into-repo.sh /path/to/your-repo --host cloudflare --with-review --with-board
+npx skills add pmohacks/ai-release-kit
+```
+
+### 2. Add the Release Kit Files to an Existing Repo (Audit Before Running)
+Click **Use this template** on GitHub for a new repo, or check out a pinned commit/release tag locally and **review `scripts/install-into-repo.sh` and `scripts/bootstrap.mjs` before running them** against your repository (your existing `README.md`, `LICENSE`, and application source code are untouched):
+
+```bash
+# 1. Inspect the installer and bootstrap scripts in your reviewed local copy first
+less scripts/install-into-repo.sh
+less scripts/bootstrap.mjs
+
+# 2. Only after auditing, run the non-destructive installer against your target repo
+bash scripts/install-into-repo.sh /path/to/your-repo --host cloudflare --with-review --with-board
 ```
 
 Swap `--host cloudflare` for `--host vercel`, `--host netlify`, or `--host github`. Omit `--with-review` or `--with-board` if you only want Dev -> Stage -> Production. The installer automatically copies `release-core.mjs` and wires the adapter import path for you.
@@ -42,7 +54,7 @@ Read SKILL.md and AGENTS.md in this repository. Run the Mode A 10-Minute Guided 
 | **Strategic Alignment Gate** | `_ops/STRATEGY.md` | Shiny-object detours and AI agents silently undoing yesterday's decisions | 90-day goal + hard "NOT Doing" fences, `_ops/DECISIONS.md` (locked owner calls), and `scripts/alignment-check.mjs` |
 | **Step 0 (Optional): Review** | `review.yourdomain.com` | 20 rough visual AI experiments polluting your working Dev repo | `review/worker/` throwaway KV scratchpad + `review/publish-review.mjs` CLI with **Build this** / **Trash it** (zero Git commits; auto-expires) |
 | **Gate 1: Dev** | `dev.yourdomain.com` | Unfinished AI edits reaching Stage or Production | Isolated `feat/*`, `fix/*`, `ops/*` branches, `.github/hooks/pre-push`, password lock, isolated DB, **zero Push Live button**, and `scripts/ai-notes.mjs` |
-| **Gate 2: Stage + `/release/`** | `stage.yourdomain.com` | Untested code, Google indexing drafts, live charge leaks, or overwritten rollbacks | Password gate (`401`), brute-force rate lockout (`429`), `noindex`, `$0` live payment blocker, **exact-commit test gate**, **rollback-sync guard**, **double-rollback lock**, and `staging.` -> `stage.` redirect |
+| **Gate 2: Stage + `/release/`** | `stage.yourdomain.com` | Untested code, Google indexing drafts, live charge leaks, or overwritten rollbacks | Fail-closed password gate (`401`, or `503` if unset), brute-force rate lockout (`429`), `noindex`, `$0` live payment blocker, **exact-commit test gate**, **rollback-sync guard**, **double-rollback lock**, and `staging.` -> `stage.` redirect |
 | **Gate 3: Production** | `yourdomain.com` | Accidental history rewrites and panicked broken releases | Intentional Stage -> Live batch publish (with two-step confirmation) and 15-second forward-only rollback |
 | **Single Source of Truth Board** | GitHub + `board/` | Losing track of what 2 or 3 AIs are building | 6-stage GitHub Issues flow (`Intake` -> `Building` -> `AI Review` -> `Your Eyes` -> `Stage` -> `Done`), plus optional webhook-synced live Web Board |
 
@@ -137,17 +149,19 @@ ai-release-kit/
 |   `-- web/index.html           # Standalone 6-stage Kanban web UI with ticket comment drawer
 |
 `-- tests/
-    `-- verify-kit.mjs           # Zero-dependency Node 22 verification & security suite (19 tests)
+    `-- verify-kit.mjs           # Zero-dependency Node 22 verification & security suite (22 tests)
 ```
 
 ---
 
 ## Security Built Into Every Layer
 
+- **Fail-closed Dev, Stage, and Review gates:** Whenever `STAGING_PASSWORD`, `DEV_PASSWORD`, `REVIEW_PASSWORD`, or `ENVIRONMENT` is missing or empty on a non-production host, all edge adapters (Cloudflare Pages, Vercel, Netlify, Review Worker) return HTTP `503` instead of failing open.
 - **Production lockouts:** `/release/`, `/__staging-*`, and `/__dev-*` routes return `404` on Production hosts and whenever `ENVIRONMENT=production`.
 - **Zero unauthenticated token leaks:** Lock screens never embed `_gate` form tokens, and session/CSRF cookies are HMAC-SHA256 signed with separate server peppers (`STAGING_GATE_KEY`, `DEV_GATE_KEY`, `REVIEW_GATE_KEY`).
 - **Brute-force lockout:** 5 consecutive wrong passwords on Stage, Dev, Review, or Basic Auth trigger a 15-minute `429` lockout (persisted in D1/KV when bound, with in-memory edge fallback).
-- **Fail-closed Board API:** `board/worker/worker.js` returns `503` until `BOARD_READ_TOKEN` (Bearer auth) or explicit `BOARD_PUBLIC=true` is configured, and never sends wildcard `*` CORS headers.
+- **Fail-closed Board API & verified owner metadata:** `board/worker/worker.js` returns `503` until `BOARD_READ_TOKEN` (Bearer auth) or explicit `BOARD_PUBLIC=true` is configured, never sends wildcard `*` CORS headers, and verifies Owner attribution strictly from GitHub metadata (`author_association === "OWNER"` or configured owner login) rather than comment text prefixes.
+- **Prompt-injection & human-gate guardrails:** `SKILL.md` and `AGENTS.md` treat external GitHub issues and PRs as untrusted data (acting only on owner-verified, owner-selected items), and require explicit human approval in chat for every production merge, push, rollback (`git revert` / forward-only commits), or Worker deployment.
 - **Strict URL scheme & iframe isolation:** Stage Release Hub and Web Board strip non-`https://` / unsafe links (`javascript:` blocked), and Step 0 mockups load inside `<iframe sandbox="allow-scripts allow-forms">` without `allow-same-origin`.
 - **Stage hardened controls:** `/release/` enforces **exact-commit test pass verification**, **rollback-sync protection**, **double-rollback lock**, constant-time auth, and `HttpOnly; Secure; SameSite=Lax` cookies.
 - **Least-privilege release token:** `/release/` needs ONLY 4 scoped permissions on this single repo (`Contents: Read & write`, `Pull requests: Read-only`, `Checks: Read-only`, `Commit statuses: Read-only`) stored strictly outside Production.

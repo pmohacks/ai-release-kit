@@ -18,7 +18,7 @@ export async function handleReviewRequest(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname;
   const kv = env.REVIEW_KV;
-  const reviewSecret = String(env.REVIEW_PASSWORD || "");
+  const reviewSecret = String(env.REVIEW_PASSWORD || "").trim();
   const publishToken = String(env.REVIEW_PUBLISH_TOKEN || "").trim();
 
   if (!kv) {
@@ -83,9 +83,9 @@ export async function handleReviewRequest(request, env = {}) {
     return jsonResp(401, { error: "review_private" });
   }
 
-  // Require REVIEW_PASSWORD for all interactive web routes
+  // Require REVIEW_PASSWORD for all interactive web routes (fail closed with 503 if unset)
   if (!reviewSecret) {
-    return textResp(503, "REVIEW_PASSWORD is not configured yet.");
+    return textResp(503, "Review gate misconfigured: REVIEW_PASSWORD is not set.");
   }
 
   const reviewPepper = String(env.REVIEW_GATE_KEY || publishToken || "").trim();

@@ -47,6 +47,6 @@ Use `board/worker/` + `board/web/index.html` if you want a custom fast phone-fri
    npx wrangler secret put GH_WEBHOOK_SECRET --config board/worker/wrangler.toml
    npx wrangler secret put BOARD_READ_TOKEN --config board/worker/wrangler.toml
    ```
-   *Security note:* `GET /api/board` **fails closed (`503`)** unless you set `BOARD_READ_TOKEN` (recommended for private repos; send `Authorization: Bearer <BOARD_READ_TOKEN>` from your Stage proxy or private client) OR explicitly opt into a public board with `BOARD_PUBLIC = "true"` in `wrangler.toml`.
+   *Security note:* `GET /api/board` **fails closed (`503`)** unless you set `BOARD_READ_TOKEN` (recommended for private repos; send `Authorization: Bearer <BOARD_READ_TOKEN>` from your Stage proxy or private client) OR explicitly opt into a public board with `BOARD_PUBLIC = "true"` in `wrangler.toml`. Owner comment attribution is verified strictly from authenticated GitHub metadata (`author_association === "OWNER"` or exact match against `REPO_OWNER` / the owner prefix of `GITHUB_REPO`), never from comment text prefixes like `[Owner]`.
 5. On GitHub (**Settings -> Webhooks -> Add webhook**), point Payload URL to `https://<your-worker>.workers.dev/github`, set Content type to `application/json`, paste `GH_WEBHOOK_SECRET`, and select **Issues**, **Issue comments**, and **Pull requests**.
 6. Host `board/web/index.html` behind your Staging lock (or private Cloudflare Access route) and proxy `/api/board` with your `BOARD_READ_TOKEN` header.

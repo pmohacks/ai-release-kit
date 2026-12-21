@@ -43,14 +43,15 @@ This scoped token powers **Add Live Updates to Stage**, **Exact-Commit Test Veri
 
 ## Step 3: Wire Your Hosting Adapter (`dev.`, `stage.`, Live)
 
-Use the 1-command installer from a cloned copy of AI Release Kit to copy files and automatically rewrite `release-core.mjs` import paths without touching your `README.md`, `LICENSE`, or application code:
+Review `scripts/install-into-repo.sh` and `scripts/bootstrap.mjs` in your audited/pinned copy of AI Release Kit first, then run the non-destructive installer to copy files and automatically rewrite `release-core.mjs` import paths without touching your `README.md`, `LICENSE`, or application code:
 
 ```bash
+# Audit scripts/install-into-repo.sh before running
 bash scripts/install-into-repo.sh /path/to/your-repo --host cloudflare --with-review --with-board
 # Swap --host cloudflare for: --host vercel | --host netlify | --host github
 ```
 
-Then follow ONLY the hosting section below matching your host. **Critical rule:** Put `STAGING_PASSWORD`, `DEV_PASSWORD`, `STAGING_GATE_KEY`, `DEV_GATE_KEY`, and `GITHUB_RELEASE_TOKEN` strictly outside Production. Use **12+ character passphrases** (for example, 4 random words) and generate `*_GATE_KEY` peppers with `openssl rand -hex 32`. NEVER mount `GITHUB_RELEASE_TOKEN` on Dev or Live.
+Then follow ONLY the hosting section below matching your host. **Critical rule:** Put `STAGING_PASSWORD`, `DEV_PASSWORD`, `STAGING_GATE_KEY`, `DEV_GATE_KEY`, and `GITHUB_RELEASE_TOKEN` strictly outside Production. Stage and Dev **fail closed with HTTP `503`** whenever their passphrase or `ENVIRONMENT` is unset. Use **12+ character passphrases** (for example, 4 random words) and generate `*_GATE_KEY` peppers with `openssl rand -hex 32`. NEVER mount `GITHUB_RELEASE_TOKEN` on Dev or Live.
 
 ### Option A: Cloudflare Pages (Recommended)
 1. Run the installer with `--host cloudflare` (or copy `adapters/cloudflare-pages/functions/_middleware.js` and `staging-release-data.js` into `functions/`, copy `adapters/shared/release-core.mjs` -> `functions/_lib/release-core.mjs`, and update the import path in `_middleware.js`).

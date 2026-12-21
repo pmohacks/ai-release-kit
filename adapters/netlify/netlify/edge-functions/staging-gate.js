@@ -15,7 +15,9 @@ export default async function stagingGate(request, context = {}, testOptions = {
   const rawEnv = { ...procEnv, ...netlifyEnv };
   // Enforce Netlify production safety: if CONTEXT is "production", force ENVIRONMENT=production.
   const effectiveEnvironment =
-    rawEnv.CONTEXT === "production" ? "production" : rawEnv.ENVIRONMENT || (rawEnv.CONTEXT === "branch-deploy" ? "stage" : "");
+    rawEnv.CONTEXT === "production"
+      ? "production"
+      : rawEnv.ENVIRONMENT || (rawEnv.CONTEXT === "branch-deploy" || rawEnv.CONTEXT === "deploy-preview" ? "stage" : "");
   const env = testOptions.env || { ...rawEnv, ENVIRONMENT: effectiveEnvironment };
 
   const nextFn =

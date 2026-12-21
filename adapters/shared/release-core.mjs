@@ -177,14 +177,23 @@ export async function handleStagingRequest(request, options = {}) {
     });
   }
 
-  // 4. Gate 2 Stage handler (ENVIRONMENT=stage or staging + STAGING_PASSWORD).
-  const isStageEnv = environment === "staging" || environment === "stage";
-  const secret = String(env.STAGING_PASSWORD || "");
-  if (!isStageEnv || !secret) {
+  // 4. Gate 2 Stage handler (fail closed whenever non-production staging config is incomplete).
+  const isStageEnv =
+    environment === "staging" ||
+    environment === "stage" ||
+    (canonicalStageHost !== "" && host === canonicalStageHost);
+  if (!isStageEnv) {
     if (isStagingControlPath) {
       return textResp(404, "Not Found");
     }
-    return await next();
+    return textResp(
+      503,
+      "Staging gate misconfigured: ENVIRONMENT is not set to production, dev, or stage.",
+    );
+  }
+  const secret = String(env.STAGING_PASSWORD || "").trim();
+  if (!secret) {
+    return textResp(503, "Staging gate misconfigured: STAGING_PASSWORD is not set.");
   }
 
   // Security note: this bypass only skips the Stage password screen for configured webhook paths.
@@ -280,9 +289,9 @@ async function handleDevRequest(request, url, env, next, options = {}) {
     return textResp(404, "Dev environment has no Push Live controls. Promote approved updates to Stage first.");
   }
 
-  const devSecret = String(env.DEV_PASSWORD || env.STAGING_PASSWORD || "");
+  const devSecret = String(env.DEV_PASSWORD || env.STAGING_PASSWORD || "").trim();
   if (!devSecret) {
-    return textResp(503, "DEV_PASSWORD is not configured yet.");
+    return textResp(503, "Dev gate misconfigured: DEV_PASSWORD is not set.");
   }
 
   const devPepper = String(env.DEV_GATE_KEY || env.STAGING_GATE_KEY || "").trim();
@@ -1219,7 +1228,9 @@ function textResp(status, body) {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex, nofollow, noarchive",
+      "Referrer-Policy": "same-origin",
     },
   });
 }
