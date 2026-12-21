@@ -6,9 +6,9 @@
 [![Works With Any AI Agent](https://img.shields.io/badge/AI%20Agents-Claude%20%C2%B7%20Cursor%20%C2%B7%20Gemini%20%C2%B7%20Codex-312E81?style=flat-square)](SKILL.md)
 [![Explainer Video 1:28](https://img.shields.io/badge/Explainer%20Video-1%3A28%20Walkthrough-2563EB?style=flat-square)](https://pmohacks.com/dev-stage-prod/)
 
-**Ship AI updates like a real agency, without breaking what already worked. Paste one prompt into Claude, Cursor, Gemini, Codex, or Windsurf to stop silent regressions and track every change with Review, Dev, Stage, and Prod controls.**
+**Build fast with AI, without breaking your live site. Paste one prompt into Claude, Cursor, Gemini, Codex, or Windsurf to build like a real agency with Review, Dev, Stage, and Prod controls, plain-English change logs, and a 15-second rollback.**
 
-[![Instant Dev-Stage-Prod: Ship AI Updates Like a Real Agency](docs/assets/hero-four-gates.png)](https://pmohacks.com/dev-stage-prod/)
+[![Instant Dev-Stage-Prod: Build Fast With AI, Without Breaking Your Live Site](docs/assets/hero-four-gates.png)](https://pmohacks.com/dev-stage-prod/)
 
 *Watch the 1:28 problem-first explainer video, read the full transcript, or inspect the packaged host adapters at [pmohacks.com/dev-stage-prod/](https://pmohacks.com/dev-stage-prod/).*
 
